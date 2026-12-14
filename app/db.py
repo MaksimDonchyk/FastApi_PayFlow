@@ -34,7 +34,7 @@ async def save_event(pool: AsyncConnectionPool, event: dict, payload: dict) -> b
 
 
 async def fetch_balance(pool: AsyncConnectionPool, account_id: str) -> dict | None:
-    # Один SQL-запит = один узгоджений знімок бази
+
     async with pool.connection() as conn:
         cursor = await conn.execute(
             """
@@ -54,7 +54,7 @@ async def fetch_balance(pool: AsyncConnectionPool, account_id: str) -> dict | No
             {"id": account_id},
         )
         row = await cursor.fetchone()
-    # немає жодного поповнення = рахунку не існує
+
     return row if row["currency"] is not None else None
 
 

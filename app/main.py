@@ -40,7 +40,7 @@ async def receive_webhook(
     try:
         payload = json.loads(body)
         event = parse_event(payload)
-    except ValueError:  # ValidationError від pydantic теж є ValueError
+    except ValueError:
         raise HTTPException(422, "invalid event")
 
     saved = await db.save_event(request.app.state.pool, event, payload)

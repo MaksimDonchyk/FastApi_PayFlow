@@ -46,7 +46,7 @@ COLUMNS = (
 
 
 def parse_event(payload: Any) -> dict:
-    """Перевіряє подію та перетворює її на рядок таблиці events."""
+
     envelope = Envelope.model_validate(payload)
     row = dict.fromkeys(COLUMNS)
     row.update(id=envelope.id, type=envelope.type, created_at=envelope.created_at)
