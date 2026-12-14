@@ -45,3 +45,33 @@ async def receive_webhook(
 
     saved = await db.save_event(request.app.state.pool, event, payload)
     return {"status": "ok" if saved else "duplicate"}
+
+@app.get("/accounts/{account_id}/balance")
+async def get_balance(account_id: str, request: Request):
+    row = await db.fetch_balance(request.app.state.pool, account_id)
+    if row is None:
+        raise HTTPException(404, "account not found")
+
+    available = row["funded"] - row["pending"] - row["captured"] + row["refunded"]
+    return {
+        "account_id": account_id,
+        "currency": row["currency"],
+        "available": f"{available:.2f}",
+        "pending": f"{row['pending']:.2f}",
+    }
+
+
+@app.get("/accounts/{account_id}/transactions")
+async def get_transactions(account_id: str, request: Request):
+    pool = request.app.state.pool
+    if await db.fetch_balance(pool, account_id) is None:
+        raise HTTPException(404, "account not found")
+
+    items = []
+    for row in await db.fetch_transactions(pool, account_id):
+        for key in ("authorized_amount", "captured_amount", "refunded_amount"):
+            row[key] = f"{row[key]:.2f}"
+        created_at = row["created_at"].astimezone(timezone.utc)
+        row["created_at"] = created_at.isoformat().replace("+00:00", "Z")
+        items.append(row)
+    return {"items": items}
